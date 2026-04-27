@@ -1,0 +1,54 @@
+@model Nueva_carpeta__3_.Models.StatsPageViewModel
+
+@{
+    ViewData["Title"] = "Stats";
+}
+
+<section class="page-shell">
+    <div class="page-header">
+        <div>
+            <span class="page-kicker">Analitica</span>
+            <h1>Estadisticas del ciclista</h1>
+        </div>
+        <a class="page-link" asp-action="Profile">Ver perfil</a>
+    </div>
+
+    <div class="page-grid stats-page-grid">
+        <section class="dashboard-card">
+            <div class="stats-hero">
+                <span>Distancia total</span>
+                <strong>@Model.Stats.TotalDistanceKm km</strong>
+                <small>Acumulado del mes</small>
+            </div>
+
+            <div class="stats-grid">
+                <article>
+                    <strong>@Model.Stats.CompletedRoutes</strong>
+                    <span>Rutas completadas</span>
+                </article>
+                <article>
+                    <strong>@Model.Stats.TotalHours h</strong>
+                    <span>Tiempo total</span>
+                </article>
+                <article>
+                    <strong>@Model.Stats.ReportsSent</strong>
+                    <span>Reportes enviados</span>
+                </article>
+                <article>
+                    <strong>@Model.Stats.AverageSafety%</strong>
+                    <span>Seguridad promedio</span>
+                </article>
+            </div>
+        </section>
+
+        <section class="dashboard-card favorites-card">
+            <h3>Rutas favoritas</h3>
+            <ul>
+                @foreach (var route in Model.FavoriteRoutes)
+                {
+                    <li><span>@route.Name</span><strong>@route.SafetyScore%</strong></li>
+                }
+            </ul>
+        </section>
+    </div>
+</section>

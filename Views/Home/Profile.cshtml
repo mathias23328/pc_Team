@@ -1,0 +1,60 @@
+@model Nueva_carpeta__3_.Models.ProfilePageViewModel
+
+@{
+    ViewData["Title"] = "Perfil";
+}
+
+<section class="page-shell">
+    <div class="page-header">
+        <div>
+            <span class="page-kicker">Cuenta</span>
+            <h1>Perfil del usuario</h1>
+        </div>
+        <a class="page-link" asp-action="Stats">Ver stats</a>
+    </div>
+
+    <div class="page-grid two-columns">
+        <section class="dashboard-card">
+            <div class="user-card">
+                <div class="avatar-circle">U</div>
+                <h2>@Model.Profile.DisplayName</h2>
+                <p>Miembro desde @Model.Profile.MemberSince</p>
+            </div>
+
+            <div class="stats-grid profile-stats-grid">
+                <article>
+                    <strong>@Model.Profile.SavedRoutes</strong>
+                    <span>Rutas guardadas</span>
+                </article>
+                <article>
+                    <strong>@Model.Profile.ReportsCreated</strong>
+                    <span>Reportes creados</span>
+                </article>
+            </div>
+        </section>
+
+        <section class="dashboard-card">
+            <div class="panel-topbar">
+                <span>Consejos de seguridad</span>
+                <span class="tiny-pill">Activos</span>
+            </div>
+
+            <ul class="detail-list">
+                @foreach (var tip in Model.Profile.SafetyTips)
+                {
+                    <li>@tip</li>
+                }
+            </ul>
+
+            <div class="favorites-card profile-favorites">
+                <h3>Favoritos</h3>
+                <ul>
+                    @foreach (var route in Model.FavoriteRoutes)
+                    {
+                        <li><span>@route.Name</span><strong>@route.SafetyScore%</strong></li>
+                    }
+                </ul>
+            </div>
+        </section>
+    </div>
+</section>

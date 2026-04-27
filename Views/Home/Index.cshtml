@@ -1,0 +1,187 @@
+﻿@model Nueva_carpeta__3_.Models.DashboardViewModel
+
+@{
+    ViewData["Title"] = "BikeRoutes Safe";
+}
+
+<section class="dashboard-shell">
+    <header class="dashboard-header">
+        <div>
+            <span class="app-kicker">Rutas seguras para ti</span>
+            <h1>BikeRoutes Safe</h1>
+        </div>
+        <div class="header-actions">
+            <div class="search-chip">Buscar rutas...</div>
+            <button type="button" class="header-icon" aria-label="Ver notificaciones">o</button>
+        </div>
+    </header>
+
+    <div class="dashboard-grid">
+        <aside class="dashboard-card profile-panel">
+            <div class="panel-topbar">
+                <span>Perfil</span>
+                <span class="tiny-pill">Activo</span>
+            </div>
+
+            <div class="user-card">
+                <div class="avatar-circle">U</div>
+                <h2>@Model.Profile.DisplayName</h2>
+                <p>Miembro desde @Model.Profile.MemberSince</p>
+            </div>
+
+            <nav class="menu-list" aria-label="Panel lateral">
+                <a asp-action="Profile">Mis rutas guardadas</a>
+                <a asp-action="Map">Historial de reportes</a>
+                <a asp-action="Stats">Configuracion</a>
+                <a asp-action="Privacy">Ayuda y soporte</a>
+            </nav>
+
+            <article class="safety-card">
+                <span class="safety-title">Consejos de seguridad</span>
+                <ul>
+                    @foreach (string tip in Model.Profile.SafetyTips)
+                    {
+                        <li>@tip</li>
+                    }
+                </ul>
+            </article>
+        </aside>
+
+        <section class="dashboard-card map-panel" id="mapa-web">
+            <div class="panel-topbar">
+                <span>Mapa</span>
+                <span class="tiny-pill">En vivo</span>
+            </div>
+
+            <div class="stat-strip">
+                <article>
+                    <strong>@Model.Stats.AverageSafety%</strong>
+                    <span>Seguridad</span>
+                </article>
+                <article>
+                    <strong>@Model.Routes.Count</strong>
+                    <span>Rutas</span>
+                </article>
+                <article>
+                    <strong>@Model.Stats.ReportsSent</strong>
+                    <span>Reportes</span>
+                </article>
+            </div>
+
+            <div class="map-canvas">
+                <div class="canvas-grid"></div>
+                <div class="mini-route route-a"></div>
+                <div class="mini-route route-b"></div>
+                <div class="mini-route route-c"></div>
+
+                <span class="route-marker marker-safe one"></span>
+                <span class="route-marker marker-safe two"></span>
+                <span class="route-marker marker-medium three"></span>
+                <span class="route-marker marker-alert four"></span>
+                <span class="route-marker marker-safe five"></span>
+                <span class="route-marker marker-medium six"></span>
+
+                <div class="map-legend-box">
+                    <strong>Leyenda</strong>
+                    <span><i class="dot safe"></i>Ruta segura</span>
+                    <span><i class="dot medium"></i>Precaucion</span>
+                    <span><i class="dot alert"></i>Peligrosa</span>
+                </div>
+            </div>
+
+            <div class="tabbar desktop-only">
+                <a asp-action="Map" class="active">Mapa</a>
+                <a asp-action="Routes">Rutas</a>
+                <a asp-action="Stats">Stats</a>
+                <a asp-action="Profile">Perfil</a>
+            </div>
+        </section>
+
+        <section class="dashboard-card routes-panel" id="rutas-web">
+            <div class="panel-topbar">
+                <span>Rutas</span>
+                <span class="tiny-pill">4 activas</span>
+            </div>
+
+            <div class="routes-search">Buscar rutas...</div>
+
+            <div class="route-list">
+                @foreach (var route in Model.Routes)
+                {
+                <article class="route-item @(route.DifficultyClass == "easy" ? "safe" : "medium")">
+                    <div class="route-item-head">
+                        <h3>@route.Name</h3>
+                        <span class="status-badge @route.DifficultyClass">@route.Difficulty</span>
+                    </div>
+                    <p>@route.Description</p>
+                    <div class="route-meta-row">
+                        <span>@route.DistanceText</span>
+                        <span>@route.DurationText</span>
+                        <span>@route.SafetyScore%</span>
+                    </div>
+                    <div class="stars-row">
+                        <span>@(new string('★', route.Stars))@(new string('☆', 5 - route.Stars))</span>
+                        <a asp-action="Map">Ver mas</a>
+                    </div>
+                </article>
+                }
+            </div>
+
+            <div class="tabbar desktop-only">
+                <a asp-action="Map">Mapa</a>
+                <a asp-action="Routes" class="active">Rutas</a>
+                <a asp-action="Stats">Stats</a>
+                <a asp-action="Profile">Perfil</a>
+            </div>
+        </section>
+
+        <aside class="dashboard-card stats-panel" id="stats-web">
+            <div class="panel-topbar">
+                <span>Tus estadisticas</span>
+                <span class="tiny-pill">Este mes</span>
+            </div>
+
+            <div class="stats-hero">
+                <span>Distancia total</span>
+                <strong>@Model.Stats.TotalDistanceKm km</strong>
+                <small>Este mes</small>
+            </div>
+
+            <div class="stats-grid">
+                <article>
+                    <strong>@Model.Stats.CompletedRoutes</strong>
+                    <span>Rutas completadas</span>
+                </article>
+                <article>
+                    <strong>@Model.Stats.TotalHours h</strong>
+                    <span>Tiempo total</span>
+                </article>
+                <article>
+                    <strong>@Model.Stats.ReportsSent</strong>
+                    <span>Reportes enviados</span>
+                </article>
+                <article>
+                    <strong>@Model.Stats.AverageSafety%</strong>
+                    <span>Seguridad avg.</span>
+                </article>
+            </div>
+
+            <div class="favorites-card">
+                <h3>Rutas favoritas</h3>
+                <ul>
+                    @foreach (var route in Model.Routes.Where(route => route.IsFavorite))
+                    {
+                        <li><span>@route.Name</span><strong>@route.SafetyScore%</strong></li>
+                    }
+                </ul>
+            </div>
+
+            <div class="tabbar desktop-only">
+                <a asp-action="Map">Mapa</a>
+                <a asp-action="Routes">Rutas</a>
+                <a asp-action="Stats" class="active">Stats</a>
+                <a asp-action="Profile">Perfil</a>
+            </div>
+        </aside>
+    </div>
+</section>

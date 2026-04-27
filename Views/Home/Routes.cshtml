@@ -1,0 +1,68 @@
+@model Nueva_carpeta__3_.Models.RoutesPageViewModel
+
+@{
+    ViewData["Title"] = "Rutas";
+}
+
+<section class="page-shell">
+    <div class="page-header">
+        <div>
+            <span class="page-kicker">Busqueda</span>
+            <h1>Rutas disponibles</h1>
+        </div>
+        <a class="page-link" asp-action="Map">Reportar problema</a>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+    {
+        <div class="status-message">@Model.StatusMessage</div>
+    }
+
+    <section class="dashboard-card filter-card">
+        <form asp-action="Routes" method="get" class="filter-form">
+            <input type="text" name="search" value="@Model.Search" placeholder="Buscar por nombre, categoria o descripcion" />
+            <button type="submit" class="primary-action">Buscar</button>
+        </form>
+    </section>
+
+    <div class="page-grid route-page-grid">
+        @if (Model.Routes.Count == 0)
+        {
+            <div class="dashboard-card empty-state">No se encontraron rutas para esa busqueda.</div>
+        }
+        else
+        {
+            @foreach (var route in Model.Routes)
+            {
+                <article class="dashboard-card route-detail-card">
+                    <div class="route-item-head">
+                        <div>
+                            <h3>@route.Name</h3>
+                            <p>@route.Description</p>
+                        </div>
+                        <span class="status-badge @route.DifficultyClass">@route.Difficulty</span>
+                    </div>
+
+                    <div class="route-meta-row spaced">
+                        <span>@route.DistanceText</span>
+                        <span>@route.DurationText</span>
+                        <span>@route.SafetyScore%</span>
+                    </div>
+
+                    <ul class="detail-list">
+                        <li>Categoria: @route.Category</li>
+                        <li>Mejor horario: @route.BestTime</li>
+                        <li>Punto seguro: @route.SafePoint</li>
+                    </ul>
+
+                    <form asp-action="ToggleFavorite" method="post" class="favorite-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="routeId" value="@route.Id" />
+                        <input type="hidden" name="returnAction" value="Routes" />
+                        <button type="submit" class="secondary-action">@(route.IsFavorite ? "Quitar de favoritos" : "Guardar en favoritos")</button>
+                    </form>
+                </article>
+            }
+        }
+    </div>
+</section>

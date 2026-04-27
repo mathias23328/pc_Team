@@ -1,0 +1,120 @@
+@model Nueva_carpeta__3_.Models.MapPageViewModel
+
+@{
+    ViewData["Title"] = "Mapa";
+}
+
+<section class="page-shell">
+    <div class="page-header">
+        <div>
+            <span class="page-kicker">Mapa interactivo</span>
+            <h1>Mapa y reportes</h1>
+        </div>
+        <a class="page-link" asp-action="Routes">Ver rutas</a>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+    {
+        <div class="status-message">@Model.StatusMessage</div>
+    }
+
+    <div class="page-grid two-columns">
+        <section class="dashboard-card">
+            <div class="panel-topbar">
+                <span>Zonas activas</span>
+                <span class="tiny-pill">@Model.Alerts.Count alertas</span>
+            </div>
+
+            <div class="map-canvas large-map">
+                <div class="canvas-grid"></div>
+                <div class="mini-route route-a"></div>
+                <div class="mini-route route-b"></div>
+                <div class="mini-route route-c"></div>
+
+                <span class="route-marker marker-safe one"></span>
+                <span class="route-marker marker-safe two"></span>
+                <span class="route-marker marker-medium three"></span>
+                <span class="route-marker marker-alert four"></span>
+                <span class="route-marker marker-safe five"></span>
+                <span class="route-marker marker-medium six"></span>
+
+                <div class="map-legend-box">
+                    <strong>Rutas recomendadas</strong>
+                    @foreach (var route in Model.Routes.Take(3))
+                    {
+                        <span>@route.Name</span>
+                    }
+                </div>
+            </div>
+        </section>
+
+        <section class="dashboard-card">
+            <div class="panel-topbar">
+                <span>Nuevo reporte</span>
+                <span class="tiny-pill">Comunidad</span>
+            </div>
+
+            <form asp-action="CreateReport" method="post" class="report-form">
+                @Html.AntiForgeryToken()
+                <input asp-for="ReportForm.ReturnAction" type="hidden" value="Map" />
+
+                <label>
+                    Zona
+                    <input asp-for="ReportForm.Area" />
+                    <span asp-validation-for="ReportForm.Area" class="field-error"></span>
+                </label>
+
+                <label>
+                    Titulo
+                    <input asp-for="ReportForm.Title" />
+                    <span asp-validation-for="ReportForm.Title" class="field-error"></span>
+                </label>
+
+                <label>
+                    Severidad
+                    <select asp-for="ReportForm.Severity">
+                        <option>Alta</option>
+                        <option>Precaucion</option>
+                        <option>Seguimiento</option>
+                    </select>
+                </label>
+
+                <label>
+                    Descripcion
+                    <textarea asp-for="ReportForm.Description" rows="4"></textarea>
+                    <span asp-validation-for="ReportForm.Description" class="field-error"></span>
+                </label>
+
+                <button type="submit" class="primary-action">Enviar reporte</button>
+            </form>
+        </section>
+    </div>
+
+    <section class="dashboard-card alerts-list-card">
+        <div class="panel-topbar">
+            <span>Alertas recientes</span>
+            <span class="tiny-pill">Actualizado</span>
+        </div>
+
+        <div class="alerts-list">
+            @foreach (var alert in Model.Alerts)
+            {
+                <article class="alert-row severity-@alert.Severity.ToLowerInvariant()">
+                    <div>
+                        <h3>@alert.Title</h3>
+                        <p>@alert.Description</p>
+                    </div>
+                    <div class="alert-meta">
+                        <strong>@alert.Area</strong>
+                        <span>@alert.Severity</span>
+                        <small>@alert.Recommendation</small>
+                    </div>
+                </article>
+            }
+        </div>
+    </section>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
